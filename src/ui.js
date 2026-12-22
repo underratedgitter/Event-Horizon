@@ -384,7 +384,7 @@ export class UIController {
     if (this.chkPrecession) {
       this.chkPrecession.addEventListener('change', (e) => {
         this.engine.relativisticCorrection = e.target.checked;
-        this.showToast(e.target.checked ? '⚡ Relativistic GR Precession Active' : 'ℹ Pure Newtonian Gravity Active');
+        this.showToast(e.target.checked ? '⚡ Approximate Relativistic Precession Active' : 'ℹ Pure Newtonian Gravity Active');
       });
     }
 
