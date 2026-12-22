@@ -6,7 +6,7 @@
 
 <br/><br/>
 
-[![Node.js CI](https://img.shields.io/badge/Node.js-%3E%3D18.0.0-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D22-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![CI](https://img.shields.io/github/actions/workflow/status/underratedgitter/Event-Horizon/deploy.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=white)](https://github.com/underratedgitter/Event-Horizon/actions/workflows/deploy.yml)
 [![Throughput](https://img.shields.io/badge/Throughput-8%2C032%20RPS-f59e0b?style=for-the-badge&logo=speedtest&logoColor=white)](#-production-benchmarks--concurrency-stress-test)
 [![Runtime Dependencies](https://img.shields.io/badge/Dependencies-0%20Zero-10b981?style=for-the-badge)](package.json)
@@ -87,7 +87,7 @@ METRIC: SCHWARZSCHILD // RADIUS: r_s = 2GM/c² // BEAMING: δ³ FLUX BOOST // PH
 </p>
 
 - **Keplerian Velocity Shearing**: Differential rotational velocity across logarithmic spiral density wave perturbations ($v \propto r^{-1/2}$).
-- **Relativistic Doppler Beaming**: Intense flux amplification on the approaching limb and dimming on the receding limb ($\delta = \gamma^{-1}(1 - eta \cos	heta)^{-1}$).
+- **Relativistic Doppler Beaming**: Intense flux amplification on the approaching limb and dimming on the receding limb ($\delta = \gamma^{-1}(1 - \beta \cos\theta)^{-1}$).
 - **Photon Sphere & Event Horizon**: Exact visual rendering of the relativistic photon instability ring at $r_{ph} = 1.5 r_s$ and total photon capture within the Schwarzschild horizon.
 
 <br/>
@@ -119,7 +119,7 @@ SYSTEM: CO-ORBITING BINARY // MASS RATIO: 1.25:1.00 // DYNAMICS: DYNAMIC BARYCEN
 </p>
 
 - **True Mutual Barycentric Orbitals**: Massive stellar pairs orbit their shared center of mass without artificial fixed anchors.
-- **Tidal Roche Disruption**: Passing bodies that penetrate the Roche limit ($pprox 2.44 R (M/m)^{1/3}$) undergo catastrophic tidal disruption and mass accretion.
+- **Tidal Roche Disruption**: Passing bodies that penetrate the Roche limit ($\approx 2.44 R (M/m)^{1/3}$) undergo catastrophic tidal disruption and mass accretion.
 - **Chaotic Three-Body Dynamics**: High-precision integration captures orbital resonance, figure-8 configurations, and chaotic ejections.
 
 <br/>
@@ -170,7 +170,7 @@ Inspired by Swiss horological precision and aerospace flight directors, Event Ho
 | **Ring Buffer Topology** | 300-state circular buffer | Zero garbage collection pauses, $O(1)$ cyclic push |
 | **Temporal Scrubbing** | Bidirectional scrubbing slider | Frame-stepping backwards/forwards with 100% numerical replay fidelity |
 | **Energy Invariance** | Symplectic phase-space preservation | $\Delta E / E_0 < 0.001\%$ across full 300-frame rewind and resume cycles |
-| **Speed Range** | $0.1	imes$ slow-motion to $5.0	imes$ orbital acceleration | Smooth sub-frame time scaling without integration breakdown |
+| **Speed Range** | $0.1\times$ slow-motion to $5.0\times$ orbital acceleration | Smooth sub-frame time scaling without integration breakdown |
 | **Substepping Engine** | Adaptive substepping (up to 8 steps/frame) | Eliminates close-encounter tunneling and numerical singularities |
 
 ```javascript
@@ -194,46 +194,45 @@ class StateRingBuffer {
 ### 1. Symplectic Velocity Verlet Integration
 Standard explicit Euler integration suffers from artificial energy drift and orbital decay. Event Horizon implements symplectic Velocity Verlet integration:
 
-$$ec{x}(t + \Delta t) = ec{x}(t) + ec{v}(t)\Delta t + rac{1}{2}ec{a}(t)\Delta t^2$$
+$$\vec{x}(t + \Delta t) = \vec{x}(t) + \vec{v}(t)\Delta t + \frac{1}{2}\vec{a}(t)\Delta t^2$$
 
-$$ec{v}(t + \Delta t) = ec{v}(t) + rac{1}{2}\left[ec{a}(t) + ec{a}(t + \Delta t)ight]\Delta t$$
+$$\vec{v}(t + \Delta t) = \vec{v}(t) + \frac{1}{2}\left[\vec{a}(t) + \vec{a}(t + \Delta t)\right]\Delta t$$
 
 Paired with a Plummer softening length ($\epsilon = 2.0$) to eliminate numerical singularities during close encounters:
 
-$$ec{a}_i = \sum_{j 
-e i} rac{G M_j (ec{x}_j - ec{x}_i)}{\left(\|ec{x}_j - ec{x}_i\|^2 + \epsilon^2ight)^{3/2}}$$
+$$\vec{a}_i = \sum_{j \ne i} \frac{G M_j (\vec{x}_j - \vec{x}_i)}{\left(\|\vec{x}_j - \vec{x}_i\|^2 + \epsilon^2\right)^{3/2}}$$
 
 ### 2. General-Relativistic Post-Newtonian Precession
-To model Einsteinian orbital precession (e.g., Mercury's perihelion advance), a post-Newtonian radial perturbation is applied where $L = \|ec{r} 	imes ec{v}\|$ is the specific relative angular momentum:
+To model Einsteinian orbital precession (e.g., Mercury's perihelion advance), a post-Newtonian radial perturbation is applied where $L = \|\vec{r} \times \vec{v}\|$ is the specific relative angular momentum:
 
-$$ec{a}_{total} = -rac{G M}{r^3}ec{r} - rac{3 G M L^2}{c^2 r^5}ec{r}$$
+$$\vec{a}_{total} = -\frac{G M}{r^3}\vec{r} - \frac{3 G M L^2}{c^2 r^5}\vec{r}$$
 
 This induces an authentic advance of the line of apsides per orbital period:
 
-$$\Delta arpi pprox rac{6 \pi G M}{c^2 a (1 - e^2)}$$
+$$\Delta \varpi \approx \frac{6 \pi G M}{c^2 a (1 - e^2)}$$
 
 ### 3. Circumstellar Habitable Zone Boundaries
 Habitable zone orbital boundaries scale with stellar luminosity $L = M^{3.5}$ (for main-sequence stars):
 
-$$r_{	ext{inner}} = \sqrt{rac{L}{1.1}} 	ext{ AU (Runaway Greenhouse Limit)}$$
+$$r_{\text{inner}} = \sqrt{\frac{L}{1.1}} \text{ AU (Runaway Greenhouse Limit)}$$
 
-$$r_{	ext{mid}} = \sqrt{L} 	ext{ AU (Optimum Earth-Equivalent Flux)}$$
+$$r_{\text{mid}} = \sqrt{L} \text{ AU (Optimum Earth-Equivalent Flux)}$$
 
-$$r_{	ext{outer}} = \sqrt{rac{L}{0.53}} 	ext{ AU (Maximum Greenhouse Limit)}$$
+$$r_{\text{outer}} = \sqrt{\frac{L}{0.53}} \text{ AU (Maximum Greenhouse Limit)}$$
 
 ### 4. Coplanar Hohmann Transfer Orbits
 Calculates the minimum two-impulse semi-major axis $a_{tx}$ and velocity increments $\Delta v_1$ and $\Delta v_2$ between two orbits:
 
-$$a_{tx} = rac{r_1 + r_2}{2}, \quad v_{tx1} = \sqrt{\mu\left(rac{2}{r_1} - rac{1}{a_{tx}}ight)}, \quad v_{tx2} = \sqrt{\mu\left(rac{2}{r_2} - rac{1}{a_{tx}}ight)}$$
+$$a_{tx} = \frac{r_1 + r_2}{2}, \quad v_{tx1} = \sqrt{\mu\left(\frac{2}{r_1} - \frac{1}{a_{tx}}\right)}, \quad v_{tx2} = \sqrt{\mu\left(\frac{2}{r_2} - \frac{1}{a_{tx}}\right)}$$
 
-$$\Delta v_{total} = |v_{tx1} - v_{circ1}| + |v_{circ2} - v_{tx2}|, \quad t_{tx} = \pi \sqrt{rac{a_{tx}^3}{\mu}}$$
+$$\Delta v_{total} = |v_{tx1} - v_{circ1}| + |v_{circ2} - v_{tx2}|, \quad t_{tx} = \pi \sqrt{\frac{a_{tx}^3}{\mu}}$$
 
 ### 5. Relativistic Doppler Beaming in Accretion Disks
 Observed luminous flux $I_{obs}$ scales with the relativistic Doppler factor $\delta$:
 
-$$\delta = rac{1}{\gamma(1 - eta \cos	heta)}, \quad I_{obs} = I_0 \cdot \delta^3$$
+$$\delta = \frac{1}{\gamma(1 - \beta \cos\theta)}, \quad I_{obs} = I_0 \cdot \delta^3$$
 
-Where $eta = v/c$, $\gamma = (1 - eta^2)^{-1/2}$, creating an approaching blue-shifted limb and a receding red-shifted limb.
+Where $\beta = v/c$, $\gamma = (1 - \beta^2)^{-1/2}$, creating an approaching blue-shifted limb and a receding red-shifted limb.
 
 ---
 
@@ -243,8 +242,8 @@ Where $eta = v/c$, $\gamma = (1 - eta^2)^{-1/2}$, creating an approaching blue
 
 | Key / Input | Action | Context & Subsystem Function |
 | :---: | :--- | :--- |
-| <kbd>W</kbd> / <kbd>↑</kbd> | **Prograde Thruster** | Fires main engine aligned with velocity vector ($+ec{v}$), consuming $\Delta v$ |
-| <kbd>S</kbd> / <kbd>↓</kbd> | **Retrograde Thruster** | Fires thrusters opposed to velocity vector ($-ec{v}$) to decelerate |
+| <kbd>W</kbd> / <kbd>↑</kbd> | **Prograde Thruster** | Fires main engine aligned with velocity vector ($+\vec{v}$), consuming $\Delta v$ |
+| <kbd>S</kbd> / <kbd>↓</kbd> | **Retrograde Thruster** | Fires thrusters opposed to velocity vector ($-\vec{v}$) to decelerate |
 | <kbd>A</kbd> / <kbd>←</kbd> | **Radial-In Burn** | Fires thrusters radially inward towards the primary gravitational attractor |
 | <kbd>D</kbd> / <kbd>→</kbd> | **Radial-Out Burn** | Fires thrusters radially outward away from the primary gravitational attractor |
 | <kbd>R</kbd> | **Refuel Spacecraft** | Restores spacecraft propellant reserves to maximum $\Delta v$ capacity |
@@ -352,7 +351,7 @@ The server and stress test suites read the following optional environment variab
 ## ⚡ Quickstart
 
 ### Prerequisites
-- **Node.js**: Version 18.0.0 or higher
+- **Node.js**: Version 22 or higher
 - **Browser**: Any modern browser with Canvas 2D and Web Audio API support (Chrome, Safari, Firefox, Edge)
 
 ### 1. Clone & Run (Zero Dependencies)
@@ -372,7 +371,7 @@ Visit [`http://localhost:8080`](http://localhost:8080) in your browser.
 
 ### 2. Run Test Suites
 ```bash
-# Run unit & astrodynamics test suite (95 tests via Node.js test runner)
+# Run unit & astrodynamics test suite (Node.js test runner)
 npm test
 
 # Run high-concurrency stress test (1,000 users)
@@ -482,4 +481,4 @@ Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for details.
 
 If using Event Horizon for research, education, or software benchmarks, please cite via [`CITATION.cff`](CITATION.cff).
 
-Developed with 🌌 by Deepmind AI & Suraj Patel.
+Developed with 🌌 by Suraj Patel.

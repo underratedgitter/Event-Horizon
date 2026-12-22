@@ -357,4 +357,4 @@ export class MeridianChronometer {
 
 Distributed under the **MIT License**. Part of the [Event Horizon](../) project.
 
-Developed with 🌌 & ⌚ by Deepmind AI & Suraj Patel.
+Developed with 🌌 & ⌚ by Suraj Patel.

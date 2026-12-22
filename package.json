@@ -17,8 +17,11 @@
     "canvas",
     "orbital-mechanics"
   ],
-  "author": "Deepmind AI & Suraj Patel",
+  "author": "Suraj Patel",
   "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
   "devDependencies": {
     "@playwright/test": "^1.65.0"
   }
