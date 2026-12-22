@@ -171,7 +171,7 @@ Inspired by Swiss horological precision and aerospace flight directors, Event Ho
 | **Temporal Scrubbing** | Bidirectional scrubbing slider | Frame-stepping backwards/forwards with 100% numerical replay fidelity |
 | **Energy Invariance** | Symplectic phase-space preservation | $\Delta E / E_0 < 0.001\%$ across full 300-frame rewind and resume cycles |
 | **Speed Range** | $0.1\times$ slow-motion to $5.0\times$ orbital acceleration | Smooth sub-frame time scaling without integration breakdown |
-| **Substepping Engine** | Adaptive substepping (up to 8 steps/frame) | Eliminates close-encounter tunneling and numerical singularities |
+| **Fixed Physics Step** | Constant 1/120 s steps from an accumulator | Identical states at any display refresh rate; drawing interpolates between steps |
 
 ```javascript
 // State snapshot structure cached in the 300-frame cyclic ring buffer
@@ -280,7 +280,7 @@ flowchart TD
     end
 
     subgraph Core_Engine [Physics & Simulation Core]
-        Clock[RAF Animation Loop & Substepper]
+        Clock[RAF Animation Loop & Fixed-Step Accumulator]
         Verlet[Symplectic Velocity Verlet Integrator]
         Precession[General Relativistic PN Precession]
         Conics[Osculating Conics & Hohmann Planner]
@@ -398,7 +398,8 @@ Event-Horizon/
 │   ├── MERIDIAN_CHRONOMETER.md     # Swiss horology chronometer whitepaper & specification
 │   ├── adr/                        # Architecture Decision Records
 │   │   ├── 0001-symplectic-verlet-physics.md
-│   │   └── 0002-zero-dependency-canvas-web-audio.md
+│   │   ├── 0002-zero-dependency-canvas-web-audio.md
+│   │   └── 0003-fixed-step-accumulator.md
 │   ├── agents/                     # Project guidelines & issue triage documentation
 │   │   ├── domain.md
 │   │   ├── issue-tracker.md
@@ -427,7 +428,7 @@ Event-Horizon/
 │   ├── body.js                     # Celestial bodies, Doppler accretion disks, pulsars
 │   ├── conics.js                   # Pure Keplerian conics & dominant attractor math
 │   ├── habitable.js                # Circumstellar habitable zone equations
-│   ├── main.js                     # Main loop, adaptive substepping, dynamic 30fps fallback
+│   ├── main.js                     # Main loop, dynamic 30fps fallback
 │   ├── missions.js                 # Aerospace flight challenges & mission engine
 │   ├── particles.js                # Bounded memory particle explosions & shockwaves
 │   ├── physics.js                  # Symplectic Velocity Verlet engine & state ring buffer
@@ -436,6 +437,7 @@ Event-Horizon/
 │   ├── serialization.js            # URL Base64 state encoding & injection defense
 │   ├── spacecraft.js               # Spacecraft flight simulator & trajectory prediction
 │   ├── spacetime.js                # Gravitational potential field & warp displacement
+│   ├── stepper.js                  # Fixed-step accumulator & drawing interpolation
 │   ├── ui.js                       # Swiss horology HUD, telemetry dials, hotkeys
 │   └── workspace.js                # Scenario gallery modal, circular placement & body editor
 ├── test/
@@ -454,6 +456,7 @@ Event-Horizon/
 │   ├── spacecraft.test.js          # Spacecraft flight & trajectory prediction tests
 │   ├── spacetime.test.js           # Spacetime curvature & potential mesh tests
 │   ├── state_scrubbing.test.js     # Ring buffer time scrubbing tests
+│   ├── stepper.test.js             # Frame-rate independence & interpolation tests
 │   ├── supernova.test.js           # Supernova collapse & remnant physics tests
 │   └── visuals.test.js             # Expanding shockwave dissipation tests
 ├── .gitattributes                  # Git line ending normalization
