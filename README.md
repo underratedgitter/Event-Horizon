@@ -17,7 +17,7 @@
 <br/>
 
 <a href="#-interactive-scenario-gallery">
-  <img src="docs/assets/event-horizon-hero.png" alt="Event Horizon Interface Preview" width="100%" style="border-radius: 12px; box-shadow: 0 24px 64px rgba(0,0,0,0.85); border: 1px solid rgba(0,229,255,0.35);" />
+  <img src="docs/assets/event-horizon-hero.webp" alt="Event Horizon Interface Preview" width="100%" style="border-radius: 12px; box-shadow: 0 24px 64px rgba(0,0,0,0.85); border: 1px solid rgba(0,229,255,0.35);" />
 </a>
 
 <br/><br/>
@@ -67,7 +67,7 @@ SUBSYSTEM: ODYSSEY_FLIGHT_DIRECTOR // ENGINE: TSIOLKOVSKY ION DRIVE // PREDICTOR
 ```
 
 <p align="center">
-  <img src="docs/assets/preview-spacecraft-slingshot.png" alt="Odyssey Spacecraft Simulator & Gravitational Slingshot" width="100%" style="border-radius: 10px; border: 1px solid rgba(0, 229, 255, 0.35); box-shadow: 0 16px 40px rgba(0,0,0,0.8);" />
+  <img src="docs/assets/preview-spacecraft-slingshot.webp" alt="Odyssey Spacecraft Simulator & Gravitational Slingshot" width="100%" style="border-radius: 10px; border: 1px solid rgba(0, 229, 255, 0.35); box-shadow: 0 16px 40px rgba(0,0,0,0.8);" />
 </p>
 
 - **Real-Time Delta-v Budget**: Manage propellant reserves modeled after the Tsiolkovsky rocket equation with in-flight refuel seams.
@@ -83,7 +83,7 @@ METRIC: SCHWARZSCHILD // RADIUS: r_s = 2GM/c² // BEAMING: δ³ FLUX BOOST // PH
 ```
 
 <p align="center">
-  <img src="docs/assets/preview-black-hole.png" alt="Schwarzschild Black Hole and Doppler-Beamed Accretion Disk" width="100%" style="border-radius: 10px; border: 1px solid rgba(0, 229, 255, 0.35); box-shadow: 0 16px 40px rgba(0,0,0,0.8);" />
+  <img src="docs/assets/preview-black-hole.webp" alt="Schwarzschild Black Hole and Doppler-Beamed Accretion Disk" width="100%" style="border-radius: 10px; border: 1px solid rgba(0, 229, 255, 0.35); box-shadow: 0 16px 40px rgba(0,0,0,0.8);" />
 </p>
 
 - **Keplerian Velocity Shearing**: Differential rotational velocity across logarithmic spiral density wave perturbations ($v \propto r^{-1/2}$).
@@ -99,7 +99,7 @@ OBJECT: NEUTRON_STAR_PULSAR // PERIOD: 1.4 ms // B-FIELD: 10¹² GAUSS // EMISSI
 ```
 
 <p align="center">
-  <img src="docs/assets/preview-pulsar-system.png" alt="Millisecond Pulsar Synchrotron Jets" width="100%" style="border-radius: 10px; border: 1px solid rgba(0, 229, 255, 0.35); box-shadow: 0 16px 40px rgba(0,0,0,0.8);" />
+  <img src="docs/assets/preview-pulsar-system.webp" alt="Millisecond Pulsar Synchrotron Jets" width="100%" style="border-radius: 10px; border: 1px solid rgba(0, 229, 255, 0.35); box-shadow: 0 16px 40px rgba(0,0,0,0.8);" />
 </p>
 
 - **Relativistic Polar Beams**: High-energy synchrotron radiation jets emitting along the magnetic dipole axis, sweeping through space like a cosmic lighthouse.
@@ -115,7 +115,7 @@ SYSTEM: CO-ORBITING BINARY // MASS RATIO: 1.25:1.00 // DYNAMICS: DYNAMIC BARYCEN
 ```
 
 <p align="center">
-  <img src="docs/assets/preview-binary-stars.png" alt="Binary Star Dance and Relativistic Orbitals" width="100%" style="border-radius: 10px; border: 1px solid rgba(0, 229, 255, 0.35); box-shadow: 0 16px 40px rgba(0,0,0,0.8);" />
+  <img src="docs/assets/preview-binary-stars.webp" alt="Binary Star Dance and Relativistic Orbitals" width="100%" style="border-radius: 10px; border: 1px solid rgba(0, 229, 255, 0.35); box-shadow: 0 16px 40px rgba(0,0,0,0.8);" />
 </p>
 
 - **True Mutual Barycentric Orbitals**: Massive stellar pairs orbit their shared center of mass without artificial fixed anchors.
@@ -131,7 +131,7 @@ STELLAR MODEL: G2V MAIN SEQUENCE // LUMINOSITY: L = M³.5 // HABITABLE CORRIDOR:
 ```
 
 <p align="center">
-  <img src="docs/assets/preview-solar-system.png" alt="Solar System Overview and Habitable Zones" width="100%" style="border-radius: 10px; border: 1px solid rgba(0, 229, 255, 0.35); box-shadow: 0 16px 40px rgba(0,0,0,0.8);" />
+  <img src="docs/assets/preview-solar-system.webp" alt="Solar System Overview and Habitable Zones" width="100%" style="border-radius: 10px; border: 1px solid rgba(0, 229, 255, 0.35); box-shadow: 0 16px 40px rgba(0,0,0,0.8);" />
 </p>
 
 - **Dynamic Stellar Flux Modeling**: Runaway greenhouse and maximum greenhouse boundaries scale dynamically with stellar mass and temperature ($L = M^{3.5}$).
@@ -406,15 +406,15 @@ Event-Horizon/
 │   │   └── triage-labels.md
 │   ├── assets/                     # Vector aerospace banners, UI showcases & scenario previews
 │   │   ├── event-horizon-banner.svg
-│   │   ├── event-horizon-hero.png
+│   │   ├── event-horizon-hero.webp
 │   │   ├── meridian-chronometer-banner.svg
 │   │   ├── meridian-chronometer.svg
-│   │   ├── preview-binary-stars.png
-│   │   ├── preview-black-hole.png
-│   │   ├── preview-meridian-chronometer-ui.png
-│   │   ├── preview-pulsar-system.png
-│   │   ├── preview-solar-system.png
-│   │   └── preview-spacecraft-slingshot.png
+│   │   ├── preview-binary-stars.webp
+│   │   ├── preview-black-hole.webp
+│   │   ├── preview-meridian-chronometer-ui.webp
+│   │   ├── preview-pulsar-system.webp
+│   │   ├── preview-solar-system.webp
+│   │   └── preview-spacecraft-slingshot.webp
 │   └── spec/                       # Engineering specifications
 │       └── 0001-cosmic-gravity-sandbox.md
 ├── e2e/
