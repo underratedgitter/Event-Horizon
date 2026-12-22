@@ -41,7 +41,7 @@
 
 **Event Horizon** is an ultra-performant, zero-dependency browser-native astrophysics laboratory, relativistic N-body gravity simulator, and aerospace flight simulator. Engineered with mathematical rigor and Matt Pocock software engineering discipline, it fuses:
 
-- **Symplectic Velocity Verlet N-Body Gravitational Physics**: Pairwise $O(N^2)$ gravity with momentum-conserving inelastic mergers, Plummer softening, and tidal Roche disruption.
+- **Symplectic Velocity Verlet N-Body Gravitational Physics**: Pairwise gravity (Barnes-Hut from 256 bodies) with momentum-conserving inelastic mergers, Plummer softening, and tidal Roche disruption.
 - **Relativistic Effects**: Approximate orbital perihelion precession (optional), spinning millisecond pulsars with relativistic synchrotron jets, and Schwarzschild black holes with differential Doppler-beamed accretion disks.
 - **Odyssey Spacecraft Flight Simulator**: Pilotable aerospace probe with real-time $\Delta v$ propellant budgets, forward predictive N-body trajectory propagation, and gravitational slingshot visualizers.
 - **Circumstellar Habitable Zones**: Stellar luminosity flux equations calculating Goldilocks boundaries, atmospheric Rayleigh twilight scattering, and planetary climate classifications.
@@ -405,7 +405,8 @@ Event-Horizon/
 │   │   ├── 0002-zero-dependency-canvas-web-audio.md
 │   │   ├── 0003-fixed-step-accumulator.md
 │   │   ├── 0004-encounter-timescale-substeps.md
-│   │   └── 0005-approximate-relativistic-precession.md
+│   │   ├── 0005-approximate-relativistic-precession.md
+│   │   └── 0006-barnes-hut-large-scenes.md
 │   ├── agents/                     # Project guidelines & issue triage documentation
 │   │   ├── domain.md
 │   │   ├── issue-tracker.md
@@ -430,6 +431,7 @@ Event-Horizon/
 ├── scripts/
 │   └── generate-screenshots.js     # Automated Retina screenshot generator
 ├── src/
+│   ├── barnes-hut.js               # Quadtree gravity for scenes of 256+ bodies
 │   ├── audio.js                    # Procedural Web Audio API synthesizer
 │   ├── body.js                     # Celestial bodies, Doppler accretion disks, pulsars
 │   ├── conics.js                   # Pure Keplerian conics & dominant attractor math
@@ -447,6 +449,7 @@ Event-Horizon/
 │   ├── ui.js                       # Swiss horology HUD, telemetry dials, hotkeys
 │   └── workspace.js                # Scenario gallery modal, circular placement & body editor
 ├── test/
+│   ├── barnes-hut.test.js          # Barnes-Hut accuracy & fallback tests
 │   ├── close-encounter.test.js     # Encounter-timescale sub-stepping tests
 │   ├── drift.test.js               # Energy & angular-momentum drift for every preset
 │   ├── conics.test.js              # Keplerian conics math tests
