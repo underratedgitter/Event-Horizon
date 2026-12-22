@@ -198,6 +198,8 @@ $$\vec{x}(t + \Delta t) = \vec{x}(t) + \vec{v}(t)\Delta t + \frac{1}{2}\vec{a}(t
 
 $$\vec{v}(t + \Delta t) = \vec{v}(t) + \frac{1}{2}\left[\vec{a}(t) + \vec{a}(t + \Delta t)\right]\Delta t$$
 
+When two bodies pass so closely that one step would cover more than 1% of the encounter's timescale, $\min(r/|v|, \sqrt{r/|a|})$, the engine splits that step into smaller ones ([ADR 0004](docs/adr/0004-encounter-timescale-substeps.md)).
+
 Paired with a Plummer softening length ($\epsilon = 2.0$) to eliminate numerical singularities during close encounters:
 
 $$\vec{a}_i = \sum_{j \ne i} \frac{G M_j (\vec{x}_j - \vec{x}_i)}{\left(\|\vec{x}_j - \vec{x}_i\|^2 + \epsilon^2\right)^{3/2}}$$
@@ -399,7 +401,8 @@ Event-Horizon/
 │   ├── adr/                        # Architecture Decision Records
 │   │   ├── 0001-symplectic-verlet-physics.md
 │   │   ├── 0002-zero-dependency-canvas-web-audio.md
-│   │   └── 0003-fixed-step-accumulator.md
+│   │   ├── 0003-fixed-step-accumulator.md
+│   │   └── 0004-encounter-timescale-substeps.md
 │   ├── agents/                     # Project guidelines & issue triage documentation
 │   │   ├── domain.md
 │   │   ├── issue-tracker.md
@@ -441,6 +444,7 @@ Event-Horizon/
 │   ├── ui.js                       # Swiss horology HUD, telemetry dials, hotkeys
 │   └── workspace.js                # Scenario gallery modal, circular placement & body editor
 ├── test/
+│   ├── close-encounter.test.js     # Encounter-timescale sub-stepping tests
 │   ├── conics.test.js              # Keplerian conics math tests
 │   ├── device-scalability.test.js  # Memory cap & low-performance fallback tests
 │   ├── habitable.test.js           # Habitable zone calculation tests
