@@ -85,7 +85,7 @@ An elliptical orbital trajectory with tangential impulses at apsides employed to
 _Avoid_: Orbit hop, transfer line, route assist
 
 **Relativistic Perihelion Precession**:
-The post-Newtonian anomalous rotation of an eccentric orbit's line of apsides caused by general relativistic spacetime curvature corrections ($\vec{a}_{GR} = -\frac{3 G M L^2}{c^2 r^4} \hat{r}$).
+The anomalous rotation of an eccentric orbit's line of apsides that general relativity predicts. The sandbox approximates it with one extra radial pull ($\vec{a}_{GR} = -\frac{3 G M L^2}{c^2 r^4} \hat{r}$), not a full post-Newtonian model.
 _Avoid_: Orbit drift, perihelion wobble, spin shift
 
 **Chase Camera**:

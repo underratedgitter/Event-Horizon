@@ -42,7 +42,7 @@
 **Event Horizon** is an ultra-performant, zero-dependency browser-native astrophysics laboratory, relativistic N-body gravity simulator, and aerospace flight simulator. Engineered with mathematical rigor and Matt Pocock software engineering discipline, it fuses:
 
 - **Symplectic Velocity Verlet N-Body Gravitational Physics**: Pairwise $O(N^2)$ gravity with momentum-conserving inelastic mergers, Plummer softening, and tidal Roche disruption.
-- **General Relativistic Mechanics**: Post-Newtonian orbital perihelion precession, spinning millisecond pulsars with relativistic synchrotron jets, and Schwarzschild black holes with differential Doppler-beamed accretion disks.
+- **Relativistic Effects**: Approximate orbital perihelion precession (optional), spinning millisecond pulsars with relativistic synchrotron jets, and Schwarzschild black holes with differential Doppler-beamed accretion disks.
 - **Odyssey Spacecraft Flight Simulator**: Pilotable aerospace probe with real-time $\Delta v$ propellant budgets, forward predictive N-body trajectory propagation, and gravitational slingshot visualizers.
 - **Circumstellar Habitable Zones**: Stellar luminosity flux equations calculating Goldilocks boundaries, atmospheric Rayleigh twilight scattering, and planetary climate classifications.
 - **Workspace & Live Body Editor**: In-app modal scenario gallery for rapid scenario deployment and empty sandbox resets, circular-orbit placement calculating tangent Keplerian velocities around the dominant attractor, and a real-time body editor to modify celestial mass, radius, and velocity vectors on the fly.
@@ -204,14 +204,16 @@ Paired with a Plummer softening length ($\epsilon = 2.0$) to eliminate numerical
 
 $$\vec{a}_i = \sum_{j \ne i} \frac{G M_j (\vec{x}_j - \vec{x}_i)}{\left(\|\vec{x}_j - \vec{x}_i\|^2 + \epsilon^2\right)^{3/2}}$$
 
-### 2. General-Relativistic Post-Newtonian Precession
-To model Einsteinian orbital precession (e.g., Mercury's perihelion advance), a post-Newtonian radial perturbation is applied where $L = \|\vec{r} \times \vec{v}\|$ is the specific relative angular momentum:
+### 2. Approximate Relativistic Precession
+To show orbital precession like Mercury's perihelion advance, an optional radial term is added, where $L = \|\vec{r} \times \vec{v}\|$ is the specific relative angular momentum:
 
 $$\vec{a}_{total} = -\frac{G M}{r^3}\vec{r} - \frac{3 G M L^2}{c^2 r^5}\vec{r}$$
 
-This induces an authentic advance of the line of apsides per orbital period:
+For a weak field, the line of apsides then advances per orbital period by:
 
 $$\Delta \varpi \approx \frac{6 \pi G M}{c^2 a (1 - e^2)}$$
+
+This is a visual approximation, not a full post-Newtonian model. The term depends on velocity, so Velocity Verlet is not symplectic with it and energy is not conserved. [ADR 0005](docs/adr/0005-approximate-relativistic-precession.md) lists the measured drift for every preset.
 
 ### 3. Circumstellar Habitable Zone Boundaries
 Habitable zone orbital boundaries scale with stellar luminosity $L = M^{3.5}$ (for main-sequence stars):
@@ -284,7 +286,7 @@ flowchart TD
     subgraph Core_Engine [Physics & Simulation Core]
         Clock[RAF Animation Loop & Fixed-Step Accumulator]
         Verlet[Symplectic Velocity Verlet Integrator]
-        Precession[General Relativistic PN Precession]
+        Precession[Approximate Relativistic Precession]
         Conics[Osculating Conics & Hohmann Planner]
         Habitable[Circumstellar Habitable Zones]
         Supernova[Supernova & Remnant Transformer]
@@ -402,7 +404,8 @@ Event-Horizon/
 │   │   ├── 0001-symplectic-verlet-physics.md
 │   │   ├── 0002-zero-dependency-canvas-web-audio.md
 │   │   ├── 0003-fixed-step-accumulator.md
-│   │   └── 0004-encounter-timescale-substeps.md
+│   │   ├── 0004-encounter-timescale-substeps.md
+│   │   └── 0005-approximate-relativistic-precession.md
 │   ├── agents/                     # Project guidelines & issue triage documentation
 │   │   ├── domain.md
 │   │   ├── issue-tracker.md
@@ -445,6 +448,7 @@ Event-Horizon/
 │   └── workspace.js                # Scenario gallery modal, circular placement & body editor
 ├── test/
 │   ├── close-encounter.test.js     # Encounter-timescale sub-stepping tests
+│   ├── drift.test.js               # Energy & angular-momentum drift for every preset
 │   ├── conics.test.js              # Keplerian conics math tests
 │   ├── device-scalability.test.js  # Memory cap & low-performance fallback tests
 │   ├── habitable.test.js           # Habitable zone calculation tests

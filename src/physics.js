@@ -357,7 +357,8 @@ export class SimulationEngine {
         // Standard Newtonian factor
         let factor = this.G * invDist3;
 
-        // General-relativistic post-Newtonian correction term: -3*G*M*L^2 / (c^2 * r^4)
+        // Approximate relativistic precession: extra radial pull 3*G*M*L^2 / (c^2 * r^4), not a full
+        // post-Newtonian model. It depends on velocity, so energy is not conserved (ADR 0005).
         if (this.relativisticCorrection && Number.isFinite(this.c) && this.c > 0 && r2 > 1e-9) {
           const L = Math.abs(dx * relVy - dy * relVx);
           const L2 = L * L;
