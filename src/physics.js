@@ -1,4 +1,5 @@
 import { calculateOrbitalElements, findDominantAttractor } from './conics.js';
+import { BarnesHutTree } from './barnes-hut.js';
 
 /**
  * Vector2D - 2D Vector mathematics utility
@@ -67,8 +68,15 @@ export class Vector2D {
   }
 }
 
+// Direct summation is faster below this many bodies, and conserves momentum exactly.
+const BARNES_HUT_MIN_BODIES = 256;
+const BARNES_HUT_OPENING_ANGLE = 0.5;
+
 // Largest share of the shortest encounter timescale one integration step may cover.
 const STEP_FRACTION = 0.01;
+
+// Roche limit in radii of the heavier body.
+const ROCHE_LIMIT_RADII = 1.6;
 
 // Bounds the cost of one step(); reached only by near-singular encounters.
 const MAX_SUBSTEPS = 256;
@@ -91,6 +99,7 @@ export class SimulationEngine {
     this.historyIndex = -1;
     this.supernovaBlasts = [];
     this.encounterTime = Infinity;
+    this.tree = new BarnesHutTree(BARNES_HUT_OPENING_ANGLE);
     this.onCollision = options.onCollision || null;
     this.onTidalDisruption = options.onTidalDisruption || null;
     this.onSupernova = options.onSupernova || null;
@@ -311,27 +320,39 @@ export class SimulationEngine {
    * the shortest min(r/|v|, sqrt(r/|a|)) over all pairs, with r softened and v and a relative.
    */
   computeAccelerations() {
-    let shortestSq = Infinity;
-    const n = this.bodies.length;
-    const accelerations = Array.from({ length: n }, () => new Vector2D(0, 0));
+    for (const b of this.bodies) {
+      if (!Number.isFinite(b.position.x)) b.position.x = 0;
+      if (!Number.isFinite(b.position.y)) b.position.y = 0;
+      if (!Number.isFinite(b.velocity.x)) b.velocity.x = 0;
+      if (!Number.isFinite(b.velocity.y)) b.velocity.y = 0;
+      if (!Number.isFinite(b.mass) || b.mass < 0) b.mass = 0;
+    }
     const safeSoftening = Math.max(0, Number.isFinite(this.softening) ? this.softening : 2.0);
     const eps2 = safeSoftening * safeSoftening;
 
+    // The relativistic term depends on the velocity of each pair, so cells cannot stand in for bodies.
+    if (this.bodies.length >= BARNES_HUT_MIN_BODIES && !this.relativisticCorrection) {
+      return this.computeTreeAccelerations(eps2);
+    }
+    return this.computeDirectAccelerations(eps2);
+  }
+
+  computeTreeAccelerations(eps2) {
+    this.tree.build(this.bodies);
+    this.encounterTime = Math.sqrt(this.tree.computeAccelerations(this.G, eps2));
+    return this.bodies.map((b, i) => (b.fixed ? new Vector2D(0, 0) : new Vector2D(this.tree.ax[i], this.tree.ay[i])));
+  }
+
+  computeDirectAccelerations(eps2) {
+    let shortestSq = Infinity;
+    const n = this.bodies.length;
+    const accelerations = Array.from({ length: n }, () => new Vector2D(0, 0));
+
     for (let i = 0; i < n; i++) {
       const b1 = this.bodies[i];
-      if (!Number.isFinite(b1.position.x)) b1.position.x = 0;
-      if (!Number.isFinite(b1.position.y)) b1.position.y = 0;
-      if (!Number.isFinite(b1.velocity.x)) b1.velocity.x = 0;
-      if (!Number.isFinite(b1.velocity.y)) b1.velocity.y = 0;
-      if (!Number.isFinite(b1.mass) || b1.mass < 0) b1.mass = 0;
 
       for (let j = i + 1; j < n; j++) {
         const b2 = this.bodies[j];
-        if (!Number.isFinite(b2.position.x)) b2.position.x = 0;
-        if (!Number.isFinite(b2.position.y)) b2.position.y = 0;
-        if (!Number.isFinite(b2.velocity.x)) b2.velocity.x = 0;
-        if (!Number.isFinite(b2.velocity.y)) b2.velocity.y = 0;
-        if (!Number.isFinite(b2.mass) || b2.mass < 0) b2.mass = 0;
 
         const dx = b2.position.x - b1.position.x;
         const dy = b2.position.y - b1.position.y;
@@ -517,6 +538,10 @@ export class SimulationEngine {
 
         const dx = b2.position.x - b1.position.x;
         const dy = b2.position.y - b1.position.y;
+
+        // Skip pairs beyond both contact and Roche range; the margin covers rounding.
+        const reach = Math.max(b1.radius + b2.radius, ROCHE_LIMIT_RADII * Math.max(b1.radius, b2.radius)) * 1.001;
+        if (dx * dx + dy * dy > reach * reach) continue;
         const dist = Math.hypot(dx, dy);
 
         // Identify more massive vs smaller body
@@ -560,7 +585,7 @@ export class SimulationEngine {
         // 2. Tidal Disruption Check (Roche Limit for non-contact flyby)
         if (this.rocheLimitEnabled && (larger.type === 'black-hole' || larger.type === 'star') && smaller.type !== 'black-hole') {
           // Approximate rigid Roche limit: ~1.5 * R_massive for bodies with high mass ratio
-          const rocheLimit = larger.radius * 1.6;
+          const rocheLimit = larger.radius * ROCHE_LIMIT_RADII;
           if (dist < rocheLimit && larger.mass >= smaller.mass * 10) {
             toRemove.add(sIdx);
             if (this.onTidalDisruption) {
