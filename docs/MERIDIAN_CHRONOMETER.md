@@ -174,7 +174,7 @@ Total energy oscillates strictly within a bounded envelope of width $\mathcal{O}
 The Meridian Chronometer is integrated directly into the primary flight deck:
 
 <p align="center">
-  <img src="assets/preview-meridian-chronometer-ui.png" alt="In-App Meridian Chronometer UI Strip" style="border-radius: 8px; border: 1px solid rgba(0, 229, 255, 0.4); box-shadow: 0 12px 30px rgba(0,0,0,0.7);" />
+  <img src="assets/preview-meridian-chronometer-ui.webp" alt="In-App Meridian Chronometer UI Strip" style="border-radius: 8px; border: 1px solid rgba(0, 229, 255, 0.4); box-shadow: 0 12px 30px rgba(0,0,0,0.7);" />
 </p>
 
 ```html

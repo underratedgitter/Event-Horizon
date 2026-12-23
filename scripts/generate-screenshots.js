@@ -1,6 +1,13 @@
 import { chromium } from '@playwright/test';
 import path from 'node:path';
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+
+/** Playwright cannot write WebP, so ffmpeg (built with libwebp) converts the PNG screenshot. */
+async function capture(page, file) {
+  const png = await page.screenshot();
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'png_pipe', '-i', '-', '-c:v', 'libwebp', '-quality', '82', '-preset', 'drawing', file], { input: png });
+}
 
 async function main() {
   const assetsDir = path.resolve('docs/assets');
@@ -20,22 +27,22 @@ async function main() {
   await page.waitForTimeout(1500);
 
   console.log('📸 Capturing 1: Solar System Overview...');
-  await page.screenshot({ path: path.join(assetsDir, 'preview-solar-system.png') });
+  await capture(page, path.join(assetsDir, 'preview-solar-system.webp'));
 
   console.log('📸 Capturing 2: Black Hole & Doppler Accretion Disk...');
   await page.selectOption('#preset-select', 'blackHoleFeasting');
   await page.waitForTimeout(2500);
-  await page.screenshot({ path: path.join(assetsDir, 'preview-black-hole.png') });
+  await capture(page, path.join(assetsDir, 'preview-black-hole.webp'));
 
   console.log('📸 Capturing 3: Binary Star Dance & Relativistic Orbitals...');
   await page.selectOption('#preset-select', 'binaryStars');
   await page.waitForTimeout(2500);
-  await page.screenshot({ path: path.join(assetsDir, 'preview-binary-stars.png') });
+  await capture(page, path.join(assetsDir, 'preview-binary-stars.webp'));
 
   console.log('📸 Capturing 4: Millisecond Pulsar Synchrotron Jets...');
   await page.selectOption('#preset-select', 'pulsarSystem');
   await page.waitForTimeout(2500);
-  await page.screenshot({ path: path.join(assetsDir, 'preview-pulsar-system.png') });
+  await capture(page, path.join(assetsDir, 'preview-pulsar-system.webp'));
 
   console.log('📸 Capturing 5: Spacecraft Flight Simulator & Trajectory Slingshot...');
   await page.selectOption('#preset-select', 'solarSystem');
@@ -45,7 +52,7 @@ async function main() {
     await launchProbeBtn.first().click();
     await page.waitForTimeout(2000);
   }
-  await page.screenshot({ path: path.join(assetsDir, 'preview-spacecraft-slingshot.png') });
+  await capture(page, path.join(assetsDir, 'preview-spacecraft-slingshot.webp'));
 
   await browser.close();
   console.log('✅ All high-resolution showcase previews generated in docs/assets/!');

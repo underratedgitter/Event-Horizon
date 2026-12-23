@@ -21,7 +21,7 @@ export function initWorkspace(ui) {
     const button = document.createElement('button');
     button.className = 'scenario-card';
     button.dataset.scenario = key;
-    button.innerHTML = `<div class="scenario-image"><img src="docs/assets/preview-${asset}.png" alt="" width="640" height="360"><span>${number} / ${category}</span></div><div class="scenario-copy"><h2>${title}</h2><p>${description}</p><span class="scenario-launch">Launch experiment <b>↗</b></span></div>`;
+    button.innerHTML = `<div class="scenario-image"><img src="docs/assets/preview-${asset}.webp" alt="" width="640" height="360"><span>${number} / ${category}</span></div><div class="scenario-copy"><h2>${title}</h2><p>${description}</p><span class="scenario-launch">Launch experiment <b>↗</b></span></div>`;
     button.addEventListener('click', () => {
       ui.presetSelect.value = key;
       ui.onPresetChange(key);
