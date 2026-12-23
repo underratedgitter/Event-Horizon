@@ -205,13 +205,13 @@ sequenceDiagram
     participant Ring as StateRingBuffer (300)
     participant UI as Meridian Chrono HUD
 
-    RAF->>Engine: step(dt * warpSpeed)
-    loop Substepping (4x)
-        Engine->>Verlet: integrateVelocityVerlet(dt / 4)
+    loop Each fixed step due (frame time * warpSpeed)
+        RAF->>Engine: step(1/120 s)
+        Engine->>Ring: recordState()
+        Ring-->>Engine: head advanced
+        Engine->>Verlet: integrate velocity Verlet
         Verlet-->>Engine: updated positions & velocities
     end
-    Engine->>Ring: recordState(bodies, spacecraft)
-    Ring-->>Engine: head advanced O(1)
     Engine->>UI: updateScrubUI(idx, len)
     UI-->>RAF: render canvas frame
 

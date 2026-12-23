@@ -7,6 +7,7 @@ import { Presets } from './presets.js';
 import { UIController } from './ui.js';
 import { deserializeScenario } from './serialization.js';
 import { MissionManager } from './missions.js';
+import { FixedStepLoop } from './stepper.js';
 
 window.addEventListener('DOMContentLoaded', () => {
   const canvas = document.getElementById('sandbox-canvas');
@@ -117,6 +118,8 @@ window.addEventListener('DOMContentLoaded', () => {
 
   initWorkspace(ui);
 
+  const stepLoop = new FixedStepLoop({ engine, onStep: (dt) => missionManager.update(dt) });
+
   // Simulation Loop Variables
   let lastTime = performance.now();
   let frameCount = 0;
@@ -154,21 +157,11 @@ window.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // Physics Step with Adaptive Substepping for Extreme Numerical Stability
-    if (!ui.isPaused) {
-      const totalDt = rawDt * ui.timeWarp;
-      const isLowPerf = renderer.options.lowPerformanceMode;
-      const maxSub = isLowPerf ? 3 : 8;
-      const multiplier = isLowPerf ? 1.0 : 2.0;
-      const subSteps = Math.max(1, Math.min(maxSub, Math.ceil(ui.timeWarp * multiplier)));
-      const subDt = totalDt / subSteps;
-
-      for (let s = 0; s < subSteps; s++) {
-        engine.step(subDt);
-      }
-
-      // Update Aerospace Flight Challenge if active
-      missionManager.update(totalDt);
+    // Physics advances in fixed steps, independent of the display refresh rate
+    if (ui.isPaused) {
+      stepLoop.reset();
+    } else {
+      stepLoop.advance(rawDt * ui.timeWarp);
 
       // Trail recording (throttled for performance)
       trailTimer += rawDt;
@@ -191,7 +184,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
     // Render Viewport with Hovered Body Target Reticle, Habitable Zones, Spacecraft Trajectory, and Mission Overlays
     const previewLaunch = ui.getLaunchPreview();
-    renderer.render(engine, particleSystem, previewLaunch, now, ui.hoveredBody, missionManager, ui.spacecraftController);
+    stepLoop.drawInterpolated(() => {
+      renderer.render(engine, particleSystem, previewLaunch, now, ui.hoveredBody, missionManager, ui.spacecraftController);
+    });
 
     // Update Telemetry & Inspector & Spacecraft HUD & Mission HUD
     ui.updateInspector();
