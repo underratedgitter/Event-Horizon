@@ -67,6 +67,12 @@ export class Vector2D {
   }
 }
 
+// Largest share of the shortest encounter timescale one integration step may cover.
+const STEP_FRACTION = 0.01;
+
+// Bounds the cost of one step(); reached only by near-singular encounters.
+const MAX_SUBSTEPS = 256;
+
 /**
  * SimulationEngine - Symplectic N-Body Gravitational Physics Engine
  */
@@ -84,6 +90,7 @@ export class SimulationEngine {
     this.history = [];
     this.historyIndex = -1;
     this.supernovaBlasts = [];
+    this.encounterTime = Infinity;
     this.onCollision = options.onCollision || null;
     this.onTidalDisruption = options.onTidalDisruption || null;
     this.onSupernova = options.onSupernova || null;
@@ -299,7 +306,12 @@ export class SimulationEngine {
     return com;
   }
 
+  /**
+   * Computes gravitational accelerations for the current state. Also sets encounterTime,
+   * the shortest min(r/|v|, sqrt(r/|a|)) over all pairs, with r softened and v and a relative.
+   */
   computeAccelerations() {
+    let shortestSq = Infinity;
     const n = this.bodies.length;
     const accelerations = Array.from({ length: n }, () => new Vector2D(0, 0));
     const safeSoftening = Math.max(0, Number.isFinite(this.softening) ? this.softening : 2.0);
@@ -335,13 +347,18 @@ export class SimulationEngine {
         const invDist3 = 1 / (r2 * dist);
         if (!Number.isFinite(invDist3)) continue;
 
+        const relVx = b2.velocity.x - b1.velocity.x;
+        const relVy = b2.velocity.y - b1.velocity.y;
+        const flybySq = r2 / (relVx * relVx + relVy * relVy);
+        const freeFallSq = 1 / (this.G * (b1.mass + b2.mass) * invDist3);
+        if (flybySq < shortestSq) shortestSq = flybySq;
+        if (freeFallSq > 0 && freeFallSq < shortestSq) shortestSq = freeFallSq;
+
         // Standard Newtonian factor
         let factor = this.G * invDist3;
 
         // General-relativistic post-Newtonian correction term: -3*G*M*L^2 / (c^2 * r^4)
         if (this.relativisticCorrection && Number.isFinite(this.c) && this.c > 0 && r2 > 1e-9) {
-          const relVx = b2.velocity.x - b1.velocity.x;
-          const relVy = b2.velocity.y - b1.velocity.y;
           const L = Math.abs(dx * relVy - dy * relVx);
           const L2 = L * L;
           const c2 = this.c * this.c;
@@ -367,9 +384,14 @@ export class SimulationEngine {
         }
       }
     }
+    this.encounterTime = Math.sqrt(shortestSq);
     return accelerations;
   }
 
+  /**
+   * Advances the simulation by dt and records one history entry. Close encounters
+   * are integrated in as many smaller steps as their timescale needs.
+   */
   step(dt) {
     if (this.bodies.length === 0 || !Number.isFinite(dt) || dt <= 0) return;
 
@@ -429,14 +451,30 @@ export class SimulationEngine {
       this.supernovaBlasts = this.supernovaBlasts.filter((blast) => blast.radius < blast.maxRadius);
     }
 
-    const n = this.bodies.length;
-    // Step 1: Compute initial accelerations a(t)
-    const a0 = this.computeAccelerations();
+    let accelerations = this.computeAccelerations();
+    let remaining = dt;
+    while (remaining > 0) {
+      const target = Math.max(STEP_FRACTION * this.encounterTime, dt / MAX_SUBSTEPS);
+      const subDt = target < remaining ? target : remaining;
+      remaining -= subDt;
 
-    // Step 2: Update positions x(t + dt) = x(t) + v(t)*dt + 0.5 * a(t) * dt^2
+      accelerations = this.integrate(subDt, accelerations);
+
+      const bodyCount = this.bodies.length;
+      this.handleInteractions();
+      if (remaining > 0 && this.bodies.length !== bodyCount) {
+        accelerations = this.computeAccelerations();
+      }
+    }
+  }
+
+  /** One velocity Verlet step from accelerations a0 at the current state; returns those at the new state. */
+  integrate(dt, a0) {
+    const n = this.bodies.length;
     const halfDt = 0.5 * dt;
     const halfDtSq = 0.5 * dt * dt;
 
+    // Step 1: Update positions x(t + dt) = x(t) + v(t)*dt + 0.5 * a(t) * dt^2
     for (let i = 0; i < n; i++) {
       const b = this.bodies[i];
       if (b.fixed) continue;
@@ -447,10 +485,10 @@ export class SimulationEngine {
       if (!Number.isFinite(b.position.y)) b.position.y = 0;
     }
 
-    // Step 3: Compute new accelerations a(t + dt) at updated positions
+    // Step 2: Compute new accelerations a(t + dt) at updated positions
     const a1 = this.computeAccelerations();
 
-    // Step 4: Update velocities v(t + dt) = v(t) + 0.5 * (a(t) + a(t + dt)) * dt
+    // Step 3: Update velocities v(t + dt) = v(t) + 0.5 * (a(t) + a(t + dt)) * dt
     for (let i = 0; i < n; i++) {
       const b = this.bodies[i];
       if (b.fixed) continue;
@@ -461,9 +499,7 @@ export class SimulationEngine {
       if (!Number.isFinite(b.velocity.y)) b.velocity.y = 0;
       b.acceleration = a1[i];
     }
-
-    // Step 5: Check tidal disruption (Roche limit) and inelastic collisions
-    this.handleInteractions();
+    return a1;
   }
 
   handleInteractions() {
